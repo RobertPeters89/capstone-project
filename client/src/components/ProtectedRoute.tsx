@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { authClient } from "../api/authClient";
+import Navbar from "./Navbar";
 
 export default function ProtectedRoute() {
   const { data: session, isPending } = authClient.useSession();
@@ -12,5 +13,10 @@ export default function ProtectedRoute() {
     return <Navigate to="/login" replace />;
   }
 
-  return <Outlet />;
+  return (
+    <>
+      <Navbar />
+      <Outlet />
+    </>
+  );
 }
