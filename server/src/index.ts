@@ -1,12 +1,18 @@
-import express from "express";
+import "dotenv/config";
+import { app } from "./app.js";
+import { connectDatabase } from "./config/db.js";
 
-const app = express();
-const PORT = 3000;
+const port = Number(process.env.PORT) || 3000;
 
-app.get("/api/health", (request, response) => {
-  response.json({ ok: true });
-});
+async function startServer() {
+  await connectDatabase();
 
-app.listen(PORT, () => {
-  console.log(`Server runs on http://localhost:${PORT}`);
+  app.listen(port, () => {
+    console.log(`Server running on http://localhost:${port}`);
+  });
+}
+
+startServer().catch((error) => {
+  console.error(error);
+  process.exit(1);
 });

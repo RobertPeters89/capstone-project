@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
 export default function App() {
-  const [status, setStatus] = useState("lädt ...");
+  const [status, setStatus] = useState("loading...");
+  const [dbStatus, setDbStatus] = useState("loading...");
 
   useEffect(() => {
     async function checkServer() {
@@ -9,19 +10,16 @@ export default function App() {
         const response = await fetch("/api/health");
 
         if (!response.ok) {
-          setStatus("Fehler");
-          return;
+          throw new Error("Server answers with error");
         }
 
         const data = await response.json();
 
-        if (data.ok === true) {
-          setStatus("ok");
-        } else {
-          setStatus("Fehler");
-        }
+        setStatus("ok");
+        setDbStatus(data.db);
       } catch {
-        setStatus("nicht erreichbar");
+        setStatus("error");
+        setDbStatus("unknown");
       }
     }
 
@@ -32,6 +30,7 @@ export default function App() {
     <main>
       <h1>Aura Grind</h1>
       <p>Server: {status}</p>
+      <p>Datenbank: {dbStatus}</p>
     </main>
   );
 }

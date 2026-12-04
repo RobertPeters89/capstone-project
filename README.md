@@ -41,7 +41,7 @@ capstone-project/
 
 ### Voraussetzungen
 
-- Node.js (Version 18 oder neuer)
+- Node.js (Version 20.19 oder neuer)
 - Ein kostenloser MongoDB-Atlas-Cluster
 - Eine GitHub OAuth App (GitHub → Settings → Developer settings → OAuth Apps)
   - Homepage URL: `http://localhost:5173`
