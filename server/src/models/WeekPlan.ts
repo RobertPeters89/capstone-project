@@ -1,0 +1,1 @@
+// Datenmodell WeekPlan: userId, days
