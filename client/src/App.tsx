@@ -1,36 +1,17 @@
-import { useEffect, useState } from "react";
+import WeekPage from "./pages/WeekPage";
+import ProgressPage from "./pages/ProgressPage";
+import LoginPage from "./pages/LoginPage";
+import { Routes, Route } from "react-router-dom";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
-  const [status, setStatus] = useState("loading...");
-  const [dbStatus, setDbStatus] = useState("loading...");
-
-  useEffect(() => {
-    async function checkServer() {
-      try {
-        const response = await fetch("/api/health");
-
-        if (!response.ok) {
-          throw new Error("Server answers with error");
-        }
-
-        const data = await response.json();
-
-        setStatus("ok");
-        setDbStatus(data.db);
-      } catch {
-        setStatus("error");
-        setDbStatus("unknown");
-      }
-    }
-
-    checkServer();
-  }, []);
-
   return (
-    <main>
-      <h1>Aura Grind</h1>
-      <p>Server: {status}</p>
-      <p>Datenbank: {dbStatus}</p>
-    </main>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path="/" element={<WeekPage />} />
+        <Route path="/progress" element={<ProgressPage />} />
+      </Route>
+    </Routes>
   );
 }

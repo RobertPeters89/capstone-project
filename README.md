@@ -26,7 +26,7 @@ _folgen, sobald die Seiten fertig sind_
 | Frontend       | React, TypeScript, Vite, React Router, Recharts |
 | Backend        | Node.js, Express, TypeScript                |
 | Datenbank      | MongoDB (Atlas), Mongoose                   |
-| Login          | Passport (GitHub OAuth), express-session    |
+| Login          | better-auth (GitHub OAuth)                  |
 | Projektplanung | GitHub Issues, Milestones und Project Board |
 
 ## 📁 Projektstruktur
@@ -45,7 +45,7 @@ capstone-project/
 - Ein kostenloser MongoDB-Atlas-Cluster
 - Eine GitHub OAuth App (GitHub → Settings → Developer settings → OAuth Apps)
   - Homepage URL: `http://localhost:5173`
-  - Callback URL: `http://localhost:3000/auth/github/callback`
+  - Callback URL: `http://localhost:5173/api/auth/callback/github`
 
 ### Installation
 
@@ -75,8 +75,8 @@ PORT=3000
 MONGODB_URI=
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
-SESSION_SECRET=
-CLIENT_URL=http://localhost:5173
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:5173
 ```
 
 ## 🗂️ Projektplanung
@@ -95,16 +95,14 @@ Der Fortschritt steht im Project Board mit den Spalten **Warteschlange → In Be
 | Methode            | Route                        | Beschreibung                                   |
 | ------------------ | ---------------------------- | ---------------------------------------------- |
 | GET                | `/api/health`                | Serverstatus und Datenbankverbindung           |
-| GET                | `/auth/github`               | Login mit GitHub starten                       |
-| GET                | `/auth/me`                   | Eingeloggten User abrufen                      |
-| POST               | `/auth/logout`               | Ausloggen                                      |
+| GET / POST         | `/api/auth/*`                | Login mit GitHub, Session und Logout (better-auth) |
 | GET / PUT          | `/api/weekplan`              | Wochenplan abrufen und speichern               |
 | GET / POST         | `/api/workouts`              | Trainings abrufen und anlegen                  |
 | GET / PUT / DELETE | `/api/workouts/:id`          | Einzelnes Training abrufen, ändern und löschen |
 | GET                | `/api/progress?exercise=...` | Gewichtsverlauf einer Übung                    |
 | GET                | `/api/progress/exercises`    | Alle Übungsnamen des Users (für das Dropdown)  |
 
-Alle `/api`-Routen (außer `/api/health`) sind nur für eingeloggte User erreichbar und liefern ausschließlich deren eigene Daten.
+Alle `/api`-Routen (außer `/api/health` und `/api/auth/*`) sind nur für eingeloggte User erreichbar und liefern ausschließlich deren eigene Daten.
 
 ## 👤 Autor
 
