@@ -16,7 +16,7 @@ Jeder User sieht **nur seine eigenen Daten**.
 - **Frontend** (`client/`): React, TypeScript, Vite, React Router, Recharts
 - **Backend** (`server/`): Node.js, Express, TypeScript (ESM, `"type": "module"`), Mongoose
 - **Datenbank**: MongoDB Atlas
-- **Login**: Passport (`passport-github2`), `express-session`, `connect-mongo`
+- **Login**: better-auth (GitHub OAuth, Sessions in MongoDB)
 
 ## Ordner und Ports
 ```
@@ -31,17 +31,17 @@ aura-grind/
 
 ## Konventionen im Server
 - Wegen `"module": "NodeNext"` bei eigenen Imports `.js` anhängen: `import { x } from "./db.js"`.
-- Jede `/api`-Route (außer `/api/health`) braucht `requireAuth`.
+- Jede `/api`-Route (außer `/api/health` und `/api/auth/*`) braucht `requireAuth`.
 - Datenbankabfragen **immer** mit `userId: req.user._id` filtern, sonst sieht ein User fremde Daten.
 - Bei `fetch` im Client immer `response.ok` prüfen, bevor `response.json()` gelesen wird.
 
 ## Datenmodell
-- **User**: `githubId`, `username`, `avatarUrl`
+- **User**: verwaltet better-auth selbst (Sammlung `user`), kein eigenes Model
 - **WeekPlan** (1 pro User): `userId`, `days: [{ weekday 0–6, name, isRestDay }]`
 - **Workout**: `userId`, `date`, `dayName`, `exercises: [{ name, sets, reps, weight }]`
 
 ## API
-`GET /api/health`, `GET /auth/github`, `GET /auth/github/callback`, `GET /auth/me`, `POST /auth/logout`,
+`GET /api/health`, `/api/auth/*` (better-auth: Login, Session, Logout),
 `GET/PUT /api/weekplan`, `GET/POST /api/workouts`, `GET/PUT/DELETE /api/workouts/:id`,
 `GET /api/progress?exercise=...`, `GET /api/progress/exercises`.
 
