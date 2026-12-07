@@ -9,3 +9,17 @@ declare global {
     }
   }
 }
+
+export type ExerciseInput = {
+  name: string;
+  sets: number;
+  reps: number;
+  weight: number;
+};
+
+export type WeekDayInput = {
+  weekday: number;
+  name: string;
+  isRestDay: boolean;
+  exercises: ExerciseInput[];
+};

@@ -37,7 +37,7 @@ aura-grind/
 
 ## Datenmodell
 - **User**: verwaltet better-auth selbst (Sammlung `user`), kein eigenes Model
-- **WeekPlan** (1 pro User): `userId`, `days: [{ weekday 0–6, name, isRestDay }]`
+- **WeekPlan** (1 pro User): `userId`, `days: [{ weekday 0–6 (0 = Montag), name, isRestDay, exercises: [Text] }]`
 - **Workout**: `userId`, `date`, `dayName`, `exercises: [{ name, sets, reps, weight }]`
 
 ## API

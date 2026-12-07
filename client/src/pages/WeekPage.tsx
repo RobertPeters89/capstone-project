@@ -58,7 +58,10 @@ export default function WeekPage() {
 
             <ul>
               {day.exercises.map((exercise) => (
-                <li key={exercise}>{exercise}</li>
+                <li key={exercise.name}>
+                  {exercise.name} - Sets: {exercise.sets} - Reps: {exercise.reps} -{" "}
+                  Weight: {exercise.weight} kg
+                </li>
               ))}
             </ul>
           </article>
