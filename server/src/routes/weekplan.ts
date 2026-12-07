@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { WeekPlan } from "../models/WeekPlan.js";
-import type { ExerciseInput, WeekDayInput } from "../types/types.js";
+import type { ExerciseInput } from "../types/types.js";
 
 export const weekplanRouter = Router();
 
@@ -28,41 +28,18 @@ function isValidExercise(exercise: ExerciseInput) {
   return true;
 }
 
-function isValidWeekPlan(sentDays: WeekDayInput[]) {
-  if (!Array.isArray(sentDays) || sentDays.length !== 7) {
+function areValidExercises(exercises: ExerciseInput[]) {
+  if (!Array.isArray(exercises)) {
     return false;
   }
 
-  for (let index = 0; index < 7; index++) {
-    const day = sentDays[index];
-
-    if (day.weekday !== index) {
+  for (const exercise of exercises) {
+    if (!isValidExercise(exercise)) {
       return false;
-    }
-    if (typeof day.name !== "string" || typeof day.isRestDay !== "boolean") {
-      return false;
-    }
-    if (!Array.isArray(day.exercises)) {
-      return false;
-    }
-    for (const exercise of day.exercises) {
-      if (!isValidExercise(exercise)) {
-        return false;
-      }
     }
   }
 
   return true;
-}
-
-function createEmptyDays() {
-  const days = [];
-
-  for (let weekday = 0; weekday < 7; weekday++) {
-    days.push({ weekday, name: "", isRestDay: false, exercises: [] });
-  }
-
-  return days;
 }
 
 const DEFAULT_DAYS = [
@@ -121,40 +98,6 @@ weekplanRouter.get("/api/weekplan", async (request, response) => {
   if (weekPlan === null) {
     weekPlan = await WeekPlan.create({ userId, days: DEFAULT_DAYS });
   }
-
-  response.json(weekPlan);
-});
-
-weekplanRouter.put("/api/weekplan", async (request, response) => {
-  const userId = request.user!.id;
-  const sentDays: WeekDayInput[] = request.body.days;
-
-  if (!isValidWeekPlan(sentDays)) {
-    response.status(400).json({ error: "Invalid week plan" });
-    return;
-  }
-
-  const weekPlan = await WeekPlan.findOneAndUpdate(
-    { userId },
-    { days: sentDays },
-    { new: true },
-  );
-
-  if (weekPlan === null) {
-    response.status(404).json({ error: "Week plan not found" });
-    return;
-  }
-
-  response.json(weekPlan);
-});
-
-weekplanRouter.post("/api/weekplan/empty", async (request, response) => {
-  const userId = request.user!.id;
-  const weekPlan = await WeekPlan.findOneAndUpdate(
-    { userId },
-    { days: createEmptyDays() },
-    { new: true, upsert: true },
-  );
 
   response.json(weekPlan);
 });

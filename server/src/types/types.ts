@@ -16,10 +16,3 @@ export type ExerciseInput = {
   reps: number;
   weight: number;
 };
-
-export type WeekDayInput = {
-  weekday: number;
-  name: string;
-  isRestDay: boolean;
-  exercises: ExerciseInput[];
-};
