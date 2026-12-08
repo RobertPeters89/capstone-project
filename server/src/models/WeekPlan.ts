@@ -1,11 +1,21 @@
 import mongoose from "mongoose";
 
+const exerciseSchema = new mongoose.Schema(
+  {
+    name: String,
+    sets: Number,
+    reps: Number,
+    weight: Number,
+  },
+  { _id: false },
+);
+
 const daySchema = new mongoose.Schema(
   {
     weekday: { type: Number, required: true, min: 0, max: 6 },
-    name: { type: String, required: true, unique: true },
+    name: { type: String, default: ""},
     isRestDay: { type: Boolean, default: false },
-    exercises: { type: [String], default: [] },
+    exercises: { type: [exerciseSchema], default: [] },
   },
   { _id: false },
 );

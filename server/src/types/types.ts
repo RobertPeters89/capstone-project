@@ -9,3 +9,10 @@ declare global {
     }
   }
 }
+
+export type ExerciseInput = {
+  name: string;
+  sets: number;
+  reps: number;
+  weight: number;
+};
