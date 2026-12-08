@@ -96,7 +96,8 @@ Der Fortschritt steht im Project Board mit den Spalten **Warteschlange → In Be
 | ------------------ | ---------------------------- | ---------------------------------------------- |
 | GET                | `/api/health`                | Serverstatus und Datenbankverbindung           |
 | GET / POST         | `/api/auth/*`                | Login mit GitHub, Session und Logout (better-auth) |
-| GET / PUT          | `/api/weekplan`              | Wochenplan abrufen und speichern               |
+| GET                | `/api/weekplan`              | Wochenplan abrufen                             |
+| PUT                | `/api/weekplan/days/:weekday` | Übungen eines Tages speichern                 |
 | GET / POST         | `/api/workouts`              | Trainings abrufen und anlegen                  |
 | GET / PUT / DELETE | `/api/workouts/:id`          | Einzelnes Training abrufen, ändern und löschen |
 | GET                | `/api/progress?exercise=...` | Gewichtsverlauf einer Übung                    |

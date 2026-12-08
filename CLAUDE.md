@@ -37,12 +37,12 @@ aura-grind/
 
 ## Datenmodell
 - **User**: verwaltet better-auth selbst (Sammlung `user`), kein eigenes Model
-- **WeekPlan** (1 pro User): `userId`, `days: [{ weekday 0–6 (0 = Montag), name, isRestDay, exercises: [Text] }]`
+- **WeekPlan** (1 pro User): `userId`, `days: [{ weekday 0–6 (0 = Montag), name, isRestDay, exercises: [{ name, sets, reps, weight }] }]`
 - **Workout**: `userId`, `date`, `dayName`, `exercises: [{ name, sets, reps, weight }]`
 
 ## API
 `GET /api/health`, `/api/auth/*` (better-auth: Login, Session, Logout),
-`GET/PUT /api/weekplan`, `GET/POST /api/workouts`, `GET/PUT/DELETE /api/workouts/:id`,
+`GET /api/weekplan`, `PUT /api/weekplan/days/:weekday`, `GET/POST /api/workouts`, `GET/PUT/DELETE /api/workouts/:id`,
 `GET /api/progress?exercise=...`, `GET /api/progress/exercises`.
 
 ## Arbeitsweise mit GitHub-Tickets
