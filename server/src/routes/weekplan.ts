@@ -1,99 +1,10 @@
 import { Router } from "express";
 import { WeekPlan } from "../models/WeekPlan.js";
+import { DEFAULT_DAYS } from "../config/defaultWeekPlan.js";
+import { areValidExercises } from "../validation/exercises.js";
 import type { ExerciseInput } from "../types/types.js";
 
 export const weekplanRouter = Router();
-
-function createExercise(name: string) {
-  return { name, sets: 3, reps: 10, weight: 5 };
-}
-
-function isValidExercise(exercise: ExerciseInput | null) {
-  if (exercise === null || typeof exercise !== "object") {
-    return false;
-  }
-
-  if (typeof exercise.name !== "string" || exercise.name.trim() === "") {
-    return false;
-  }
-
-  if (!Number.isInteger(exercise.sets) || exercise.sets < 1) {
-    return false;
-  }
-
-  if (!Number.isInteger(exercise.reps) || exercise.reps < 1) {
-    return false;
-  }
-
-  if (typeof exercise.weight !== "number" || exercise.weight < 0) {
-    return false;
-  }
-
-  return true;
-}
-
-function areValidExercises(exercises: ExerciseInput[]) {
-  if (!Array.isArray(exercises)) {
-    return false;
-  }
-
-  for (const exercise of exercises) {
-    if (!isValidExercise(exercise)) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
-const DEFAULT_DAYS = [
-  {
-    weekday: 0,
-    name: "Push Day",
-    isRestDay: false,
-    exercises: [
-      createExercise("Bench Press"),
-      createExercise("Overhead Shoulder Press"),
-      createExercise("Chest Flyes"),
-      createExercise("Cable Lateral Raises"),
-    ],
-  },
-  { weekday: 1, name: "Rest Day", isRestDay: true, exercises: [] },
-  {
-    weekday: 2,
-    name: "Pull Day",
-    isRestDay: false,
-    exercises: [
-      createExercise("Cable Rows"),
-      createExercise("Face Pulls"),
-      createExercise("Pull Ups"),
-      createExercise("Lat Pulldown"),
-    ],
-  },
-  { weekday: 3, name: "Rest Day", isRestDay: true, exercises: [] },
-  {
-    weekday: 4,
-    name: "Arm Day",
-    isRestDay: false,
-    exercises: [
-      createExercise("Cable Triceps Extensions"),
-      createExercise("Dumbbell Curls"),
-      createExercise("Dumbbell Hammer Curls"),
-    ],
-  },
-  {
-    weekday: 5,
-    name: "Leg Day",
-    isRestDay: false,
-    exercises: [
-      createExercise("Squats"),
-      createExercise("Leg Press"),
-      createExercise("Calf Raises"),
-      createExercise("Leg Curl"),
-    ],
-  },
-  { weekday: 6, name: "Rest Day", isRestDay: true, exercises: [] },
-];
 
 weekplanRouter.get("/api/weekplan", async (request, response) => {
   const userId = request.user!.id;
