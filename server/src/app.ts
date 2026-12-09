@@ -4,6 +4,7 @@ import { auth } from "./auth.js";
 import { healthRouter } from "./routes/health.js";
 import { requireAuth } from "./middleware/requireAuth.js";
 import { weekplanRouter } from "./routes/weekplan.js";
+import type {NextFunction, Request, Response} from "express";
 
 export const app = express();
 
@@ -13,3 +14,14 @@ app.use(express.json());
 app.use(healthRouter);
 app.use("/api", requireAuth);
 app.use(weekplanRouter);
+app.use(
+  (
+    error: Error,
+    _request: Request,
+    response: Response,
+    _next: NextFunction,
+  ) => {
+    console.error(error);
+    response.status(500).json({ error: "Server error" });
+  },
+);

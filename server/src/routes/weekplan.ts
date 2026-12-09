@@ -8,7 +8,11 @@ function createExercise(name: string) {
   return { name, sets: 3, reps: 10, weight: 5 };
 }
 
-function isValidExercise(exercise: ExerciseInput) {
+function isValidExercise(exercise: ExerciseInput | null) {
+  if (exercise === null || typeof exercise !== "object") {
+    return false;
+  }
+
   if (typeof exercise.name !== "string" || exercise.name.trim() === "") {
     return false;
   }
@@ -93,11 +97,11 @@ const DEFAULT_DAYS = [
 
 weekplanRouter.get("/api/weekplan", async (request, response) => {
   const userId = request.user!.id;
-  let weekPlan = await WeekPlan.findOne({ userId });
-
-  if (weekPlan === null) {
-    weekPlan = await WeekPlan.create({ userId, days: DEFAULT_DAYS });
-  }
+  const weekPlan = await WeekPlan.findOneAndUpdate(
+    { userId },
+    { $setOnInsert: { days: DEFAULT_DAYS } },
+    { upsert: true, returnDocument: "after" },
+  );
 
   response.json(weekPlan);
 });
@@ -105,7 +109,7 @@ weekplanRouter.get("/api/weekplan", async (request, response) => {
 weekplanRouter.put("/api/weekplan/days/:weekday", async (request, response) => {
   const userId = request.user!.id;
   const weekday = Number(request.params.weekday);
-  const exercises: ExerciseInput[] = request.body.exercises;
+  const exercises: ExerciseInput[] = request.body?.exercises;
 
   if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) {
     response.status(400).json({ error: "Invalid weekday" });
