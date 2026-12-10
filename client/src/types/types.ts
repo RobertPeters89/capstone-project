@@ -16,3 +16,10 @@ export type WeekPlan = {
   userId: string;
   days: WeekDay[];
 };
+
+export type PlusMinusControlProps = {
+  label: string;
+  value: string;
+  onDecrease: () => void;
+  onIncrease: () => void;
+};

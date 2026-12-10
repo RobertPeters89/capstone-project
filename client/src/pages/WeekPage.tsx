@@ -6,6 +6,7 @@ import {
   changeExerciseValue,
 } from "../edit/editExercise";
 import { fetchWeekPlan, saveDayExercises } from "../api/weekplanApi";
+import PlusMinusControl from "../components/PlusMinusControl";
 
 const WEEKDAY_NAMES = [
   "Monday",
@@ -180,56 +181,24 @@ export default function WeekPage() {
                 <li key={`${exercise.name}-${index}`}>
                   <strong>{exercise.name}</strong>
 
-                  <div>
-                    Sets:
-                    <button
-                      type="button"
-                      onClick={() => changeValue(day, index, "sets", -1)}
-                    >
-                      -
-                    </button>
-                    {exercise.sets}
-                    <button
-                      type="button"
-                      onClick={() => changeValue(day, index, "sets", 1)}
-                    >
-                      +
-                    </button>
-                  </div>
-
-                  <div>
-                    Reps:
-                    <button
-                      type="button"
-                      onClick={() => changeValue(day, index, "reps", -1)}
-                    >
-                      -
-                    </button>
-                    {exercise.reps}
-                    <button
-                      type="button"
-                      onClick={() => changeValue(day, index, "reps", 1)}
-                    >
-                      +
-                    </button>
-                  </div>
-
-                  <div>
-                    Weight:
-                    <button
-                      type="button"
-                      onClick={() => changeValue(day, index, "weight", -2.5)}
-                    >
-                      -
-                    </button>
-                    {exercise.weight} kg
-                    <button
-                      type="button"
-                      onClick={() => changeValue(day, index, "weight", 2.5)}
-                    >
-                      +
-                    </button>
-                  </div>
+                  <PlusMinusControl
+                    label="Sets"
+                    value={String(exercise.sets)}
+                    onDecrease={() => changeValue(day, index, "sets", -1)}
+                    onIncrease={() => changeValue(day, index, "sets", 1)}
+                  />
+                  <PlusMinusControl
+                    label="Reps"
+                    value={String(exercise.reps)}
+                    onDecrease={() => changeValue(day, index, "reps", -1)}
+                    onIncrease={() => changeValue(day, index, "reps", 1)}
+                  />
+                  <PlusMinusControl
+                    label="Weight"
+                    value={`${exercise.weight} kg`}
+                    onDecrease={() => changeValue(day, index, "weight", -2.5)}
+                    onIncrease={() => changeValue(day, index, "weight", 2.5)}
+                  />
 
                   <button
                     type="button"
