@@ -1,5 +1,11 @@
 import type { Exercise, WeekPlan, WeekDay } from "../types/types";
 import { useEffect, useState } from "react";
+import {
+  replaceOrAddExerciseInList,
+  removeExerciseFromList,
+  changeExerciseValue,
+} from "../edit/editExercise";
+import { fetchWeekPlan, saveDayExercises } from "../api/weekplanApi";
 
 const WEEKDAY_NAMES = [
   "Monday",
@@ -25,14 +31,13 @@ export default function WeekPage() {
 
   useEffect(() => {
     async function loadWeekPlan() {
-      const response = await fetch("/api/weekplan");
+      const data = await fetchWeekPlan();
 
-      if (!response.ok) {
+      if (data === null) {
         setErrorMessage("Week Plan could not be loaded.");
         return;
       }
 
-      const data: WeekPlan = await response.json();
       setWeekPlan(data);
     }
 
@@ -51,18 +56,13 @@ export default function WeekPage() {
   const currentDays = weekPlan.days;
 
   async function saveExercises(weekday: number, newExercises: Exercise[]) {
-    const response = await fetch(`/api/weekplan/days/${weekday}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ exercises: newExercises }),
-    });
+    const savedPlan = await saveDayExercises(weekday, newExercises);
 
-    if (!response.ok) {
+    if (savedPlan === null) {
       setSaveError("Exercises could not be saved");
       return;
     }
 
-    const savedPlan: WeekPlan = await response.json();
     setWeekPlan(savedPlan);
     setSaveError("");
   }
@@ -83,7 +83,7 @@ export default function WeekPage() {
     setFormError("");
   }
 
-    function openEditForm(day: WeekDay, exerciseIndex: number) {
+  function openEditForm(day: WeekDay, exerciseIndex: number) {
     const exercise = day.exercises[exerciseIndex];
 
     setFormWeekday(day.weekday);
@@ -122,36 +122,21 @@ export default function WeekPage() {
     }
 
     const exercise: Exercise = { name, sets, reps, weight };
-    const newExercises: Exercise[] = [];
-
-    for (
-      let exerciseIndex = 0;
-      exerciseIndex < day.exercises.length;
-      exerciseIndex++
-    ) {
-      if (exerciseIndex === formExercise) {
-        newExercises.push(exercise);
-      } else {
-        newExercises.push(day.exercises[exerciseIndex]);
-      }
-    }
-
-    if (formExercise === null) {
-      newExercises.push(exercise);
-    }
+    const newExercises: Exercise[] = replaceOrAddExerciseInList(
+      day.exercises,
+      formExercise,
+      exercise,
+    );
 
     saveExercises(day.weekday, newExercises);
     closeForm();
   }
 
   function deleteExercise(day: WeekDay, exerciseIndex: number) {
-    const newExercises: Exercise[] = [];
-
-    for (let deleteIndex = 0; deleteIndex < day.exercises.length; deleteIndex++) {
-      if (deleteIndex !== exerciseIndex) {
-        newExercises.push(day.exercises[deleteIndex]);
-      }
-    }
+    const newExercises: Exercise[] = removeExerciseFromList(
+      day.exercises,
+      exerciseIndex,
+    );
 
     closeForm();
     saveExercises(day.weekday, newExercises);
@@ -163,34 +148,12 @@ export default function WeekPage() {
     field: "sets" | "reps" | "weight",
     step: number,
   ) {
-    const newExercises: Exercise[] = [];
-
-    for (let changevalueIndex = 0; changevalueIndex < day.exercises.length; changevalueIndex++) {
-      const exercise = day.exercises[changevalueIndex];
-
-      if (changevalueIndex === exerciseIndex) {
-        let newValue = exercise[field] + step;
-
-        const minimum = field === "weight" ? 0 : 1;
-        if (newValue < minimum) {
-          newValue = minimum;
-        }
-
-        newValue = Math.round(newValue * 10) / 10;
-
-        const changedExercise: Exercise = {
-          name: exercise.name,
-          sets: exercise.sets,
-          reps: exercise.reps,
-          weight: exercise.weight,
-        };
-        changedExercise[field] = newValue;
-
-        newExercises.push(changedExercise);
-      } else {
-        newExercises.push(exercise);
-      }
-    }
+    const newExercises: Exercise[] = changeExerciseValue(
+      day.exercises,
+      exerciseIndex,
+      field,
+      step,
+    );
 
     saveExercises(day.weekday, newExercises);
   }
@@ -297,6 +260,7 @@ export default function WeekPage() {
                   Sets
                   <input
                     type="number"
+                    min="1"
                     value={formSets}
                     onChange={(event) => setFormSets(event.target.value)}
                   />
@@ -306,6 +270,7 @@ export default function WeekPage() {
                   Reps
                   <input
                     type="number"
+                    min="1"
                     value={formReps}
                     onChange={(event) => setFormReps(event.target.value)}
                   />
@@ -315,6 +280,7 @@ export default function WeekPage() {
                   Weight (kg)
                   <input
                     type="number"
+                    min="0"
                     step="0.5"
                     value={formWeight}
                     onChange={(event) => setFormWeight(event.target.value)}
