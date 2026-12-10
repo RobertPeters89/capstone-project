@@ -25,3 +25,18 @@ export async function saveDayExercises(weekday: number, exercises: Exercise[]) {
   const savedPlan: WeekPlan = await response.json();
   return savedPlan;
 }
+
+export async function saveDayType(weekday: number, name: string) {
+  const response = await fetch(`/api/weekplan/days/${weekday}/type`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+
+  if (!response.ok) {
+    return null;
+  }
+
+  const savedPlan: WeekPlan = await response.json();
+  return savedPlan;
+}

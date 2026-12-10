@@ -5,18 +5,14 @@ import {
   removeExerciseFromList,
   changeExerciseValue,
 } from "../edit/editExercise";
-import { fetchWeekPlan, saveDayExercises } from "../api/weekplanApi";
+import {
+  fetchWeekPlan,
+  saveDayExercises,
+  saveDayType,
+} from "../api/weekplanApi";
 import PlusMinusControl from "../components/PlusMinusControl";
-
-const WEEKDAY_NAMES = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-];
+import { WEEKDAY_NAMES } from "../constants/weekdayNames";
+import { DAY_TYPES } from "../constants/dayTypes";
 
 export default function WeekPage() {
   const [weekPlan, setWeekPlan] = useState<WeekPlan | null>(null);
@@ -61,6 +57,18 @@ export default function WeekPage() {
 
     if (savedPlan === null) {
       setSaveError("Exercises could not be saved");
+      return;
+    }
+
+    setWeekPlan(savedPlan);
+    setSaveError("");
+  }
+
+  async function changeDayType(weekday: number, name: string) {
+    const savedPlan = await saveDayType(weekday, name);
+
+    if (savedPlan === null) {
+      setErrorMessage("Day type could not be saved");
       return;
     }
 
@@ -174,7 +182,20 @@ export default function WeekPage() {
             }
           >
             <h2>{WEEKDAY_NAMES[day.weekday]}</h2>
-            <p>{day.isRestDay ? "Rest Day" : day.name}</p>
+
+            <select
+              aria-label="Day type"
+              value={day.name}
+              onChange={(event) =>
+                changeDayType(day.weekday, event.target.value)
+              }
+            >
+              {DAY_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
 
             <ul>
               {day.exercises.map((exercise, index) => (
