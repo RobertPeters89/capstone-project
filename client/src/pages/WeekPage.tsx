@@ -196,8 +196,8 @@ export default function WeekPage() {
                   <PlusMinusControl
                     label="Weight"
                     value={`${exercise.weight} kg`}
-                    onDecrease={() => changeValue(day, index, "weight", -2.5)}
-                    onIncrease={() => changeValue(day, index, "weight", 2.5)}
+                    onDecrease={() => changeValue(day, index, "weight", -0.5)}
+                    onIncrease={() => changeValue(day, index, "weight", 0.5)}
                   />
 
                   <button
