@@ -1,1 +1,38 @@
-// GET, POST, PUT, DELETE /api/workouts
+import { Router } from "express";
+import { Workout } from "../models/Workout.js";
+import { areValidExercises } from "../validation/exercises.js";
+import type { ExerciseInput } from "../types/types.js";
+
+export const workoutRouter = Router();
+
+workoutRouter.post("/api/workouts", async (request, response) => {
+  const userId = request.user!.id;
+  const date: string = request.body?.date;
+  const exercises: ExerciseInput[] = request.body?.exercises;
+
+  const dateIsValid =
+    typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date);
+
+  if (!dateIsValid) {
+    response.status(400).json({ error: "Invalid date" });
+    return;
+  }
+
+  if (!areValidExercises(exercises)) {
+    response.status(400).json({ error: "Invalid exercises" });
+    return;
+  }
+
+  if (exercises.length === 0) {
+    response.status(400).json({ error: "At least one exercise is needed" });
+    return;
+  }
+
+  const workout = await Workout.findOneAndUpdate(
+    { userId, date },
+    { exercises },
+    { upsert: true, returnDocument: "after" },
+  );
+
+  response.json(workout);
+});
