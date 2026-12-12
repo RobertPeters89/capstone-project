@@ -32,17 +32,18 @@ aura-grind/
 ## Konventionen im Server
 - Wegen `"module": "NodeNext"` bei eigenen Imports `.js` anhängen: `import { x } from "./db.js"`.
 - Jede `/api`-Route (außer `/api/health` und `/api/auth/*`) braucht `requireAuth`.
-- Datenbankabfragen **immer** mit `userId: req.user._id` filtern, sonst sieht ein User fremde Daten.
+- Datenbankabfragen **immer** mit `userId: request.user!.id` filtern, sonst sieht ein User fremde Daten.
 - Bei `fetch` im Client immer `response.ok` prüfen, bevor `response.json()` gelesen wird.
 
 ## Datenmodell
 - **User**: verwaltet better-auth selbst (Sammlung `user`), kein eigenes Model
 - **WeekPlan** (1 pro User): `userId`, `days: [{ weekday 0–6 (0 = Montag), name, isRestDay, exercises: [{ name, sets, reps, weight }] }]`
-- **Workout**: `userId`, `date`, `dayName`, `exercises: [{ name, sets, reps, weight }]`
+- **Workout** (1 pro User und Tag): `userId`, `date` (Text `"YYYY-MM-DD"`, eindeutig pro `userId` + `date`), `exercises: [{ name, sets, reps, weight }]`. Die Tagesart wird nicht gespeichert.
 
 ## API
 `GET /api/health`, `/api/auth/*` (better-auth: Login, Session, Logout),
-`GET /api/weekplan`, `PUT /api/weekplan/days/:weekday`, `GET/POST /api/workouts`, `GET/PUT/DELETE /api/workouts/:id`,
+`GET /api/weekplan`, `PUT /api/weekplan/days/:weekday`, `PUT /api/weekplan/days/:weekday/type`,
+`GET/POST /api/workouts` (POST speichert oder überschreibt das Training eines Datums), `DELETE /api/workouts/:id`,
 `GET /api/progress?exercise=...`, `GET /api/progress/exercises`.
 
 ## Arbeitsweise mit GitHub-Tickets
@@ -50,8 +51,10 @@ aura-grind/
   mit den Spalten **Warteschlange → In Bearbeitung → Erledigt**.
 - **Ein Ticket = ein komplettes Feature mit Backend und Frontend**, damit nach jedem Ticket etwas Vorzeigbares da ist.
   Jedes Ticket hat „Fertig wenn …“ und „Das kannst du zeigen“.
-- Reihenfolge: #1 → #2 → #3 → #5 → #6 → #7 → #8 → #10 → #13 → #15 → #16 → #18 → #19 → #20 → #21 → #22 → #24–#28.
-  Zusammengeführt und geschlossen: #4, #9, #11, #12, #14, #17, #23. #29–#32 sind optional (Nice-to-have).
+- Fertig und geschlossen: #1–#3, #5–#10. Nächste Reihenfolge: #11 → #12 → #13 → #14 → #15 → #16 → #18 → #19 → #20.
+  #21–#24 sind optional (Nice-to-have). Offen auf GitHub und nicht fest eingeplant: #4 (Wireframes), #17 (Fehler-/Lade-Hinweise).
+  #25–#40 sind geschlossen („Nummer nicht belegt“).
+- #11 speichert zuerst nur **einen Tag** („Save training“), „Save week“ ist ein späterer zweiter Schritt.
 - Branches heißen `issue/<nr>/<kurzname>`, z. B. `issue/2/server/client`. Pro Ticket ein Pull Request mit `Closes #<nr>`.
 - **Die Issues nicht ohne Auftrag ändern.** Die README muss zu den Issues passen (Ordnernamen, Routen, Tech-Stack).
 

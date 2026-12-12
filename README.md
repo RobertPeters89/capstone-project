@@ -15,8 +15,8 @@ _folgen, sobald die Seiten fertig sind_
 - **Login mit GitHub:** keine Passwörter, die Registrierung passiert automatisch beim ersten Login
 - **Eigene Daten:** jeder User sieht nur sein eigenes Training
 - **Wochenplan:** z. B. Mo Push, Di Ruhetag, Mi Pull, Do Ruhetag, Fr Arme, Sa Beine, So Ruhetag
-- **Training eintragen:** Übungen mit Sätzen, Wiederholungen und Gewicht
-- **Bearbeiten und löschen:** Trainingseinheiten und Übungen lassen sich jederzeit ändern oder entfernen
+- **Training speichern:** pro Tag Datum und Übungen mit Sätzen, Wiederholungen und Gewicht, erneutes Speichern überschreibt das Training des Tages
+- **Ändern und löschen:** Übungen im Wochenplan lassen sich jederzeit ändern, gespeicherte Trainings lassen sich löschen
 - **Fortschritt als Diagramm:** Gewichtsentwicklung pro Übung
 
 ## 🛠️ Tech-Stack
@@ -98,8 +98,9 @@ Der Fortschritt steht im Project Board mit den Spalten **Warteschlange → In Be
 | GET / POST         | `/api/auth/*`                | Login mit GitHub, Session und Logout (better-auth) |
 | GET                | `/api/weekplan`              | Wochenplan abrufen                             |
 | PUT                | `/api/weekplan/days/:weekday` | Übungen eines Tages speichern                 |
-| GET / POST         | `/api/workouts`              | Trainings abrufen und anlegen                  |
-| GET / PUT / DELETE | `/api/workouts/:id`          | Einzelnes Training abrufen, ändern und löschen |
+| PUT                | `/api/weekplan/days/:weekday/type` | Art eines Tages wählen (z. B. Push Day)  |
+| GET / POST         | `/api/workouts`              | Trainings abrufen, Training eines Tages speichern oder überschreiben |
+| DELETE             | `/api/workouts/:id`          | Einzelnes Training löschen                     |
 | GET                | `/api/progress?exercise=...` | Gewichtsverlauf einer Übung                    |
 | GET                | `/api/progress/exercises`    | Alle Übungsnamen des Users (für das Dropdown)  |
 

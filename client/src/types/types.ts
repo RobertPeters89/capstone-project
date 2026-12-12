@@ -17,6 +17,12 @@ export type WeekPlan = {
   days: WeekDay[];
 };
 
+export type Workout = {
+  userId: string;
+  date: string;
+  exercises: Exercise[];
+};
+
 export type PlusMinusControlProps = {
   label: string;
   value: string;

@@ -5,6 +5,7 @@ import { healthRouter } from "./routes/health.js";
 import { requireAuth } from "./middleware/requireAuth.js";
 import { weekplanRouter } from "./routes/weekplan.js";
 import type {NextFunction, Request, Response} from "express";
+import { workoutRouter } from "./routes/workouts.js";
 
 export const app = express();
 
@@ -14,6 +15,7 @@ app.use(express.json());
 app.use(healthRouter);
 app.use("/api", requireAuth);
 app.use(weekplanRouter);
+app.use(workoutRouter);
 app.use(
   (
     error: Error,

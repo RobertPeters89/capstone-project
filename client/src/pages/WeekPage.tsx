@@ -68,7 +68,7 @@ export default function WeekPage() {
     const savedPlan = await saveDayType(weekday, name);
 
     if (savedPlan === null) {
-      setErrorMessage("Day type could not be saved");
+      setSaveError("Day type could not be saved");
       return;
     }
 
