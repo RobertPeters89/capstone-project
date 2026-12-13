@@ -4,7 +4,7 @@ import { auth } from "./auth.js";
 import { healthRouter } from "./routes/health.js";
 import { requireAuth } from "./middleware/requireAuth.js";
 import { weekplanRouter } from "./routes/weekplan.js";
-import type {NextFunction, Request, Response} from "express";
+import type { NextFunction, Request, Response } from "express";
 import { workoutRouter } from "./routes/workouts.js";
 
 export const app = express();
@@ -27,3 +27,5 @@ app.use(
     response.status(500).json({ error: "Server error" });
   },
 );
+
+export default app;
