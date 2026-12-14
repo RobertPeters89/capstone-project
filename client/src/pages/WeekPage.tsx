@@ -189,6 +189,7 @@ export default function WeekPage() {
       <h1>Week Plan</h1>
 
       {saveError && <p>{saveError}</p>}
+      {saveMessage && <p>{saveMessage}</p>}
 
       <section className="week">
         {currentDays.map((day) => (
@@ -199,6 +200,7 @@ export default function WeekPage() {
             }
           >
             <h2>{WEEKDAY_NAMES[day.weekday]}</h2>
+            <p>{getDateOfWeekday(day.weekday).toLocaleDateString("de-DE")}</p>
 
             <select
               aria-label="Day type"
@@ -253,6 +255,12 @@ export default function WeekPage() {
                 </li>
               ))}
             </ul>
+
+            {day.exercises.length > 0 && (
+              <button type="button" onClick={() => saveTraining(day)}>
+                Save training
+              </button>
+            )}
 
             {formWeekday === day.weekday ? (
               <div>
