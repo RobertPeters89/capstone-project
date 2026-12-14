@@ -13,11 +13,14 @@ import {
 import PlusMinusControl from "../components/PlusMinusControl";
 import { WEEKDAY_NAMES } from "../constants/weekdayNames";
 import { DAY_TYPES } from "../constants/dayTypes";
+import { saveWorkout } from "../api/workoutsApi";
+import { getDateOfWeekday, toDateString } from "../edit/weekDates";
 
 export default function WeekPage() {
   const [weekPlan, setWeekPlan] = useState<WeekPlan | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [saveError, setSaveError] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
   const [formWeekday, setFormWeekday] = useState<number | null>(null);
   const [formExercise, setFormExercise] = useState<number | null>(null);
   const [formName, setFormName] = useState("");
@@ -74,6 +77,20 @@ export default function WeekPage() {
 
     setWeekPlan(savedPlan);
     setSaveError("");
+  }
+
+  async function saveTraining(day: WeekDay) {
+    const date = toDateString(getDateOfWeekday(day.weekday));
+    const savedWorkout = await saveWorkout(date, day.exercises);
+
+    if (savedWorkout === null) {
+      setSaveMessage("");
+      setSaveError("Training could not be saved");
+      return;
+    }
+
+    setSaveError("");
+    setSaveMessage("Training saved");
   }
 
   function closeForm() {
