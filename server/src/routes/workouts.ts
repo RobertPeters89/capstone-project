@@ -43,3 +43,17 @@ workoutRouter.get("/api/workouts", async (request, response) => {
 
   response.json(workouts);
 });
+
+workoutRouter.delete("/api/workouts/:id", async (request, response) => {
+  const userId = request.user!.id;
+  const id = request.params.id;
+
+  const deletedWorkout = await Workout.findOneAndDelete({ _id: id, userId });
+
+  if (!deletedWorkout) {
+    response.status(404).json({ error: "Workout not found" });
+    return;
+  }
+
+  response.status(204).send();
+});

@@ -25,3 +25,11 @@ export async function fetchWorkouts() {
   const workouts: Workout[] = await response.json();
   return workouts;
 }
+
+export async function deleteWorkout(id: string) {
+  const response = await fetch(`/api/workouts/${id}`, {
+    method: "DELETE",
+  });
+
+  return response.ok;
+}
