@@ -19,6 +19,7 @@ export default function Navbar() {
   return (
     <nav>
       <Link to="/">Week Plan</Link>
+      <Link to="/workouts">My Workouts</Link>
       <Link to="/progress">Progress</Link>
 
       <div>

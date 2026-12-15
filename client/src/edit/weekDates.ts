@@ -1,3 +1,5 @@
+import { WEEKDAY_NAMES } from "../constants/weekdayNames";
+
 export function getDateOfWeekday(weekday: number) {
   const today = new Date();
   const todayIndex = (today.getDay() + 6) % 7;
@@ -13,4 +15,11 @@ export function toDateString(date: Date) {
   const day = String(date.getDate()).padStart(2, "0");
 
   return `${year}-${month}-${day}`;
+}
+
+export function getWeekdayName(dateString: string) {
+  const date = new Date(`${dateString}T00:00:00`);
+  const weekday = (date.getDay() + 6) % 7;
+
+  return WEEKDAY_NAMES[weekday];
 }

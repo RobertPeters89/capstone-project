@@ -1,16 +1,27 @@
 import type { Exercise, Workout } from "../types/types";
 
 export async function saveWorkout(date: string, exercises: Exercise[]) {
-    const response = await fetch("/api/workouts", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({date, exercises}),
-    });
+  const response = await fetch("/api/workouts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ date, exercises }),
+  });
 
-    if (!response.ok) {
-        return null;
-    }
+  if (!response.ok) {
+    return null;
+  }
 
-    const savedWorkout: Workout = await response.json();
-    return savedWorkout;
+  const savedWorkout: Workout = await response.json();
+  return savedWorkout;
+}
+
+export async function fetchWorkouts() {
+  const response = await fetch("/api/workouts");
+
+  if (!response.ok) {
+    return null;
+  }
+
+  const workouts: Workout[] = await response.json();
+  return workouts;
 }

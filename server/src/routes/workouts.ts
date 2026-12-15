@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { response, Router } from "express";
 import { Workout } from "../models/Workout.js";
 import { areValidExercises } from "../validation/exercises.js";
 import type { ExerciseInput } from "../types/types.js";
@@ -35,4 +35,11 @@ workoutRouter.post("/api/workouts", async (request, response) => {
   );
 
   response.json(workout);
+});
+
+workoutRouter.get("/api/workouts", async (request, response) => {
+  const userId = request.user!.id;
+  const workouts = await Workout.find({ userId }).sort({ date: -1 });
+
+  response.json(workouts);
 });
