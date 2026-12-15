@@ -18,6 +18,7 @@ export type WeekPlan = {
 };
 
 export type Workout = {
+  _id: string;
   userId: string;
   date: string;
   exercises: Exercise[];
