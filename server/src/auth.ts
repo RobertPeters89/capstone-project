@@ -8,7 +8,7 @@ export const auth = betterAuth({
   database: mongodbAdapter(client.db()),
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
-  trustedOrigins: ["http://localhost:5173"],
+  trustedOrigins: ["http://localhost:5173", process.env.CLIENT_URL as string],
   socialProviders: {
     github: {
       clientId: process.env.GITHUB_CLIENT_ID as string,
