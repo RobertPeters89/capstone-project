@@ -7,15 +7,19 @@ export async function requireAuth(
   response: Response,
   next: NextFunction,
 ) {
-  const session = await auth.api.getSession({
-    headers: fromNodeHeaders(request.headers),
-  });
+  try {
+    const session = await auth.api.getSession({
+      headers: fromNodeHeaders(request.headers),
+    });
 
-  if (!session) {
-    response.status(401).json({ error: "Not logged in" });
-    return;
+    if (!session) {
+      response.status(401).json({ error: "Not logged in" });
+      return;
+    }
+
+    request.user = session.user;
+    next();
+  } catch (error) {
+    next(error);
   }
-
-  request.user = session.user;
-  next();
 }
