@@ -77,7 +77,38 @@ GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
 BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=http://localhost:5173
+CLIENT_URL=http://localhost:5173
 ```
+
+### Deployment auf Render
+
+Das Frontend läuft als **Static Site**, das Backend als **Web Service**.
+
+**Rewrite-Regeln** beim Frontend (Reiter *Redirects/Rewrites*, die Reihenfolge ist wichtig):
+
+| Source    | Destination                                | Action  |
+| --------- | ------------------------------------------ | ------- |
+| `/api/*`  | `https://<backend>.onrender.com/api/*`     | Rewrite |
+| `/*`      | `/index.html`                              | Rewrite |
+
+Dadurch spricht der Browser nur mit der Frontend-Domain, ganz wie lokal mit dem Vite-Proxy. CORS und Cross-Site-Cookies sind nicht nötig.
+
+**Umgebungsvariablen beim Backend:**
+
+```
+MONGODB_URI=
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=https://<frontend>.onrender.com
+CLIENT_URL=https://<frontend>.onrender.com
+```
+
+`BETTER_AUTH_URL` und `CLIENT_URL` sind die URL des **Frontends**, nicht die des Backends.
+
+**GitHub OAuth App:** Die *Authorization callback URL* ist `https://<frontend>.onrender.com/api/auth/callback/github`. Für die Produktion empfiehlt sich eine eigene OAuth App neben der lokalen.
+
+Hinweis: Der kostenlose Render-Server schläft nach Inaktivität ein, die erste Anfrage dauert dann bis zu einer Minute.
 
 ## 🗂️ Projektplanung
 
