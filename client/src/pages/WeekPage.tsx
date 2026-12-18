@@ -1,24 +1,25 @@
-import type { Exercise, WeekPlan, WeekDay } from "../types/types";
-import { useEffect, useState } from "react";
+import type { Exercise, WeekDay } from "../types/types";
+import { useState } from "react";
 import {
   replaceOrAddExerciseInList,
   removeExerciseFromList,
   changeExerciseValue,
 } from "../edit/editExercise";
-import {
-  fetchWeekPlan,
-  saveDayExercises,
-  saveDayType,
-} from "../api/weekplanApi";
 import PlusMinusControl from "../components/PlusMinusControl";
 import { WEEKDAY_NAMES } from "../constants/weekdayNames";
-import { DAY_TYPES } from "../constants/dayTypes";
 import { saveWorkout } from "../api/workoutsApi";
 import { getDateOfWeekday, toDateString } from "../edit/weekDates";
 
+function createEmptyWeek(): WeekDay[] {
+  return WEEKDAY_NAMES.map((_, index) => ({
+    weekday: index,
+    name: "",
+    exercises: [],
+  }));
+}
+
 export default function WeekPage() {
-  const [weekPlan, setWeekPlan] = useState<WeekPlan | null>(null);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [days, setDays] = useState<WeekDay[]>(createEmptyWeek);
   const [saveError, setSaveError] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
   const [formWeekday, setFormWeekday] = useState<number | null>(null);
@@ -29,68 +30,46 @@ export default function WeekPage() {
   const [formWeight, setFormWeight] = useState("0");
   const [formError, setFormError] = useState("");
 
-  useEffect(() => {
-    async function loadWeekPlan() {
-      const data = await fetchWeekPlan();
-
-      if (data === null) {
-        setErrorMessage("Week Plan could not be loaded.");
-        return;
-      }
-
-      setWeekPlan(data);
-    }
-
-    loadWeekPlan();
-  }, []);
-
-  if (errorMessage) {
-    return <p>{errorMessage}</p>;
-  }
-
-  if (!weekPlan) {
-    return <p>Loading...</p>;
-  }
-
   const todayIndex = (new Date().getDay() + 6) % 7;
-  const currentDays = weekPlan.days;
 
-  async function saveExercises(weekday: number, newExercises: Exercise[]) {
-    const savedPlan = await saveDayExercises(weekday, newExercises);
-
-    if (savedPlan === null) {
-      setSaveError("Exercises could not be saved");
-      return;
-    }
-
-    setWeekPlan(savedPlan);
-    setSaveError("");
+  function saveExercises(weekday: number, newExercises: Exercise[]) {
+    setDays((currentDays) =>
+      currentDays.map((day) =>
+        day.weekday === weekday ? { ...day, exercises: newExercises } : day,
+      ),
+    );
   }
 
-  async function changeDayType(weekday: number, name: string) {
-    const savedPlan = await saveDayType(weekday, name);
-
-    if (savedPlan === null) {
-      setSaveError("Day type could not be saved");
-      return;
-    }
-
-    setWeekPlan(savedPlan);
-    setSaveError("");
+  function changeDayName(weekday: number, name: string) {
+    setDays((currentDays) =>
+      currentDays.map((day) =>
+        day.weekday === weekday ? { ...day, name } : day,
+      ),
+    );
   }
 
-  async function saveTraining(day: WeekDay) {
+ async function saveTraining(day: WeekDay) {
     const date = toDateString(getDateOfWeekday(day.weekday));
-    const savedWorkout = await saveWorkout(date, day.exercises);
+    const result = await saveWorkout(date, day.exercises);
 
-    if (savedWorkout === null) {
+    if (result.alreadyExists) {
+      setSaveMessage("");
+      setSaveError(
+        `There is already a training for ${date}. Edit it under "My Workouts".`,
+      );
+      return;
+    }
+
+    if (result.workout === null) {
       setSaveMessage("");
       setSaveError("Training could not be saved");
       return;
     }
 
+    closeForm();
+    saveExercises(day.weekday, []);
     setSaveError("");
-    setSaveMessage("Training saved");
+    setSaveMessage(`Training for ${date} saved. Edit it under "My Workouts".`);
   }
 
   function closeForm() {
@@ -103,9 +82,9 @@ export default function WeekPage() {
     setFormWeekday(day.weekday);
     setFormExercise(null);
     setFormName("");
-    setFormSets("3");
-    setFormReps("10");
-    setFormWeight("0");
+    setFormSets("");
+    setFormReps("");
+    setFormWeight("");
     setFormError("");
   }
 
@@ -171,7 +150,7 @@ export default function WeekPage() {
   function changeValue(
     day: WeekDay,
     exerciseIndex: number,
-    field: "sets" | "reps" | "weight",
+    field: "sets" | "reps",
     step: number,
   ) {
     const newExercises: Exercise[] = changeExerciseValue(
@@ -187,12 +166,19 @@ export default function WeekPage() {
   return (
     <main>
       <h1>Week Plan</h1>
+      <p className="page-description">
+        Plan your training for each day of the week: give the day a name (for
+        example "Push Day, Leg Day or Rest Day") and add exercises with sets,
+        reps and weight. Your changes are only a draft until you click "Save
+        training". Then the day moves to "My Workouts", where you can edit or
+        delete it.
+      </p>
 
       {saveError && <p>{saveError}</p>}
       {saveMessage && <p>{saveMessage}</p>}
 
       <section className="week">
-        {currentDays.map((day) => (
+        {days.map((day) => (
           <article
             key={day.weekday}
             className={
@@ -202,19 +188,15 @@ export default function WeekPage() {
             <h2>{WEEKDAY_NAMES[day.weekday]}</h2>
             <p>{getDateOfWeekday(day.weekday).toLocaleDateString("de-DE")}</p>
 
-            <select
-              aria-label="Day type"
+            <input
+              type="text"
+              aria-label="Day name"
+              placeholder="Day name, e.g. Push Day"
               value={day.name}
               onChange={(event) =>
-                changeDayType(day.weekday, event.target.value)
+                changeDayName(day.weekday, event.target.value)
               }
-            >
-              {DAY_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
+            />
 
             <ul>
               {day.exercises.map((exercise, index) => (
@@ -233,12 +215,7 @@ export default function WeekPage() {
                     onDecrease={() => changeValue(day, index, "reps", -1)}
                     onIncrease={() => changeValue(day, index, "reps", 1)}
                   />
-                  <PlusMinusControl
-                    label="Weight"
-                    value={`${exercise.weight} kg`}
-                    onDecrease={() => changeValue(day, index, "weight", -0.5)}
-                    onIncrease={() => changeValue(day, index, "weight", 0.5)}
-                  />
+                  <div>Weight: {exercise.weight} kg</div>
 
                   <button
                     type="button"
@@ -296,7 +273,8 @@ export default function WeekPage() {
                   <input
                     type="number"
                     min="0"
-                    step="0.5"
+                    step="any"
+                    inputMode="decimal"
                     value={formWeight}
                     onChange={(event) => setFormWeight(event.target.value)}
                   />

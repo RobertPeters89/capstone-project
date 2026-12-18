@@ -37,13 +37,12 @@ aura-grind/
 
 ## Datenmodell
 - **User**: verwaltet better-auth selbst (Sammlung `user`), kein eigenes Model
-- **WeekPlan** (1 pro User): `userId`, `days: [{ weekday 0–6 (0 = Montag), name, isRestDay, exercises: [{ name, sets, reps, weight }] }]`
+- **Week Plan**: kein Datenmodell. Der Entwurf liegt nur im Browser (React-State) und wird erst mit „Save training“ als Workout gespeichert
 - **Workout** (1 pro User und Tag): `userId`, `date` (Text `"YYYY-MM-DD"`, eindeutig pro `userId` + `date`), `exercises: [{ name, sets, reps, weight }]`. Die Tagesart wird nicht gespeichert.
 
 ## API
 `GET /api/health`, `/api/auth/*` (better-auth: Login, Session, Logout),
-`GET /api/weekplan`, `PUT /api/weekplan/days/:weekday`, `PUT /api/weekplan/days/:weekday/type`,
-`GET/POST /api/workouts` (POST speichert oder überschreibt das Training eines Datums), `DELETE /api/workouts/:id`,
+`GET/POST /api/workouts` (POST speichert das Training eines Datums, bei vorhandenem Datum 409 ohne Überschreiben), `PUT /api/workouts/:id` (Übungen ändern), `DELETE /api/workouts/:id`,
 `GET /api/progress?exercise=...`, `GET /api/progress/exercises`.
 
 ## Arbeitsweise mit GitHub-Tickets

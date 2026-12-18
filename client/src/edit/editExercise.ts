@@ -30,22 +30,16 @@ export function removeExerciseFromList(
 export function changeExerciseValue(
   exercises: Exercise[],
   exerciseIndex: number,
-  field: "sets" | "reps" | "weight",
+  field: "sets" | "reps",
   step: number,
 ) {
   return exercises.map((exercise, index) => {
     if (index === exerciseIndex) {
       let newValue = exercise[field] + step;
 
-      if (field === "weight" && newValue < 0) {
-        newValue = 0;
-      }
-
-      if (field !== "weight" && newValue < 1) {
+      if (newValue < 1) {
         newValue = 1;
       }
-
-      newValue = Math.round(newValue * 10) / 10;
 
       return {
         ...exercise,
