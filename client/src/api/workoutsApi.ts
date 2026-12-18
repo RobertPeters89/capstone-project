@@ -7,12 +7,16 @@ export async function saveWorkout(date: string, exercises: Exercise[]) {
     body: JSON.stringify({ date, exercises }),
   });
 
+  if (response.status === 409) {
+    return { workout: null, alreadyExists: true };
+  }
+
   if (!response.ok) {
-    return null;
+    return { workout: null, alreadyExists: false };
   }
 
   const savedWorkout: Workout = await response.json();
-  return savedWorkout;
+  return { workout: savedWorkout, alreadyExists: false };
 }
 
 export async function fetchWorkouts() {

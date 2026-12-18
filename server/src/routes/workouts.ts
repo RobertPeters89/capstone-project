@@ -28,13 +28,18 @@ workoutRouter.post("/api/workouts", async (request, response) => {
     return;
   }
 
-  const workout = await Workout.findOneAndUpdate(
-    { userId, date },
-    { exercises },
-    { upsert: true, returnDocument: "after" },
-  );
+  const existingWorkout = await Workout.findOne({ userId, date });
 
-  response.json(workout);
+  if (existingWorkout) {
+    response
+      .status(409)
+      .json({ error: "A training for this date already exists" });
+    return;
+  }
+
+  const workout = await Workout.create({ userId, date, exercises });
+
+  response.status(201).json(workout);
 });
 
 workoutRouter.get("/api/workouts", async (request, response) => {

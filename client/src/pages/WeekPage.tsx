@@ -48,11 +48,19 @@ export default function WeekPage() {
     );
   }
 
-  async function saveTraining(day: WeekDay) {
+ async function saveTraining(day: WeekDay) {
     const date = toDateString(getDateOfWeekday(day.weekday));
-    const savedWorkout = await saveWorkout(date, day.exercises);
+    const result = await saveWorkout(date, day.exercises);
 
-    if (savedWorkout === null) {
+    if (result.alreadyExists) {
+      setSaveMessage("");
+      setSaveError(
+        `There is already a training for ${date}. Edit it under "My Workouts".`,
+      );
+      return;
+    }
+
+    if (result.workout === null) {
       setSaveMessage("");
       setSaveError("Training could not be saved");
       return;

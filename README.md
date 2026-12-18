@@ -15,7 +15,7 @@ _folgen, sobald die Seiten fertig sind_
 - **Login mit GitHub:** keine Passwörter, die Registrierung passiert automatisch beim ersten Login
 - **Eigene Daten:** jeder User sieht nur sein eigenes Training
 - **Wochenplan:** Training pro Wochentag planen (Name des Tages, Übungen mit Sätzen, Wiederholungen und Gewicht). Der Plan ist ein Entwurf im Browser und wird erst mit „Save training“ gespeichert
-- **Training speichern:** pro Tag Datum und Übungen mit Sätzen, Wiederholungen und Gewicht, erneutes Speichern überschreibt das Training des Tages
+- **Training speichern:** pro Tag Datum und Übungen mit Sätzen, Wiederholungen und Gewicht. Für ein Datum gibt es nur ein Training, ein zweites Speichern wird abgelehnt
 - **Ändern und löschen:** Gespeicherte Trainings lassen sich unter „My Workouts“ bearbeiten (Übungen ändern, hinzufügen, entfernen) und löschen
 - **Fortschritt als Diagramm:** Gewichtsentwicklung pro Übung
 
@@ -127,7 +127,7 @@ Der Fortschritt steht im Project Board mit den Spalten **Warteschlange → In Be
 | ------------------ | ---------------------------- | ---------------------------------------------- |
 | GET                | `/api/health`                | Serverstatus und Datenbankverbindung           |
 | GET / POST         | `/api/auth/*`                | Login mit GitHub, Session und Logout (better-auth) |
-| GET / POST         | `/api/workouts`              | Trainings abrufen, Training eines Tages speichern oder überschreiben |
+| GET / POST         | `/api/workouts`              | Trainings abrufen, Training eines Datums speichern (409, wenn das Datum schon vergeben ist) |
 | PUT                | `/api/workouts/:id`          | Übungen eines gespeicherten Trainings ändern   |
 | DELETE             | `/api/workouts/:id`          | Einzelnes Training löschen                     |
 | GET                | `/api/progress?exercise=...` | Gewichtsverlauf einer Übung                    |

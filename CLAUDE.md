@@ -42,7 +42,7 @@ aura-grind/
 
 ## API
 `GET /api/health`, `/api/auth/*` (better-auth: Login, Session, Logout),
-`GET/POST /api/workouts` (POST speichert oder überschreibt das Training eines Datums), `PUT /api/workouts/:id` (Übungen ändern), `DELETE /api/workouts/:id`,
+`GET/POST /api/workouts` (POST speichert das Training eines Datums, bei vorhandenem Datum 409 ohne Überschreiben), `PUT /api/workouts/:id` (Übungen ändern), `DELETE /api/workouts/:id`,
 `GET /api/progress?exercise=...`, `GET /api/progress/exercises`.
 
 ## Arbeitsweise mit GitHub-Tickets
