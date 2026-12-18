@@ -33,3 +33,18 @@ export async function deleteWorkout(id: string) {
 
   return response.ok;
 }
+
+export async function updateWorkout(id: string, exercises: Exercise[]) {
+  const response = await fetch(`/api/workouts/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ exercises }),
+  });
+
+  if (!response.ok) {
+    return null;
+  }
+
+  const updatedWorkout: Workout = await response.json();
+  return updatedWorkout;
+}

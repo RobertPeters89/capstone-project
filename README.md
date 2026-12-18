@@ -14,9 +14,9 @@ _folgen, sobald die Seiten fertig sind_
 
 - **Login mit GitHub:** keine Passwörter, die Registrierung passiert automatisch beim ersten Login
 - **Eigene Daten:** jeder User sieht nur sein eigenes Training
-- **Wochenplan:** z. B. Mo Push, Di Ruhetag, Mi Pull, Do Ruhetag, Fr Arme, Sa Beine, So Ruhetag
+- **Wochenplan:** Training pro Wochentag planen (Name des Tages, Übungen mit Sätzen, Wiederholungen und Gewicht). Der Plan ist ein Entwurf im Browser und wird erst mit „Save training“ gespeichert
 - **Training speichern:** pro Tag Datum und Übungen mit Sätzen, Wiederholungen und Gewicht, erneutes Speichern überschreibt das Training des Tages
-- **Ändern und löschen:** Übungen im Wochenplan lassen sich jederzeit ändern, gespeicherte Trainings lassen sich löschen
+- **Ändern und löschen:** Gespeicherte Trainings lassen sich unter „My Workouts“ bearbeiten (Übungen ändern, hinzufügen, entfernen) und löschen
 - **Fortschritt als Diagramm:** Gewichtsentwicklung pro Übung
 
 ## 🛠️ Tech-Stack
@@ -127,10 +127,8 @@ Der Fortschritt steht im Project Board mit den Spalten **Warteschlange → In Be
 | ------------------ | ---------------------------- | ---------------------------------------------- |
 | GET                | `/api/health`                | Serverstatus und Datenbankverbindung           |
 | GET / POST         | `/api/auth/*`                | Login mit GitHub, Session und Logout (better-auth) |
-| GET                | `/api/weekplan`              | Wochenplan abrufen                             |
-| PUT                | `/api/weekplan/days/:weekday` | Übungen eines Tages speichern                 |
-| PUT                | `/api/weekplan/days/:weekday/type` | Art eines Tages wählen (z. B. Push Day)  |
 | GET / POST         | `/api/workouts`              | Trainings abrufen, Training eines Tages speichern oder überschreiben |
+| PUT                | `/api/workouts/:id`          | Übungen eines gespeicherten Trainings ändern   |
 | DELETE             | `/api/workouts/:id`          | Einzelnes Training löschen                     |
 | GET                | `/api/progress?exercise=...` | Gewichtsverlauf einer Übung                    |
 | GET                | `/api/progress/exercises`    | Alle Übungsnamen des Users (für das Dropdown)  |

@@ -1,4 +1,4 @@
-import { response, Router } from "express";
+import { Router } from "express";
 import { Workout } from "../models/Workout.js";
 import { areValidExercises } from "../validation/exercises.js";
 import type { ExerciseInput } from "../types/types.js";
@@ -42,6 +42,35 @@ workoutRouter.get("/api/workouts", async (request, response) => {
   const workouts = await Workout.find({ userId }).sort({ date: -1 });
 
   response.json(workouts);
+});
+
+workoutRouter.put("/api/workouts/:id", async (request, response) => {
+  const userId = request.user!.id;
+  const id = request.params.id;
+  const exercises: ExerciseInput[] = request.body?.exercises;
+
+  if (!areValidExercises(exercises)) {
+    response.status(400).json({ error: "Invalid exercises" });
+    return;
+  }
+
+  if (exercises.length === 0) {
+    response.status(400).json({ error: "At least one exercise is needed" });
+    return;
+  }
+
+  const updatedWorkout = await Workout.findOneAndUpdate(
+    { _id: id, userId },
+    { exercises },
+    { returnDocument: "after" },
+  );
+
+  if (!updatedWorkout) {
+    response.status(404).json({ error: "Workout not found" });
+    return;
+  }
+
+  response.json(updatedWorkout);
 });
 
 workoutRouter.delete("/api/workouts/:id", async (request, response) => {
